@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f9fafb">
+<title>NORTHLINE — Shop the collection</title>
+<meta name="description" content="A considered collection of everyday essentials, technology, home and lifestyle.">
+<link rel="stylesheet" href="./style.css?v=6">
+<!-- INLINE_STYLES -->
+<script defer src="./app.js?v=6"></script>
+</head>
+<body>
+<div class="utility"><div class="shell utility-inner"><span id="store-mode">Pakistan store · loading inventory</span><nav><button data-info="Help centre">Help centre</button><button data-track>Track order</button><button data-social="whatsapp">WhatsApp</button><a href="/admin" id="admin-link" class="admin-nav-link" hidden>Admin Panel</a><span class="utility-separator"></span><span>PKR / EN</span></nav></div></div>
+<header class="header"><div class="shell header-inner">
+<a class="brand" href="#" aria-label="Northline home"><span class="brand-mark"><i></i><i></i><i></i></span><span>NORTHLINE<span class="brand-dot">.</span></span></a>
+<button class="mobile-menu icon-button" id="mobile-menu" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<label class="search"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg><input id="search" aria-label="Search products" placeholder="Search products, categories and more" autocomplete="off"><button id="clear-search" aria-label="Clear search" hidden>×</button></label>
+<div class="header-actions"><button class="action" data-info="Your account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21c0-5 3.4-7.7 7.5-7.7s7.5 2.7 7.5 7.7"/></svg><span>Account</span></button><button class="action" id="wishlist-button"><svg viewBox="0 0 24 24"><path d="M20.8 8.8c0 4-8.8 10-8.8 10S3.2 12.8 3.2 8.8c0-5.1 6.8-6.2 8.8-1.5 2-4.7 8.8-3.6 8.8 1.5Z"/></svg><span>Wishlist</span><span class="dot-count" id="wish-count" hidden>0</span></button><button class="action bag-action" id="bag-button"><svg viewBox="0 0 24 24"><path d="M4 8h16l1 13H3L4 8Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg><span>Bag</span><span class="bag-count" id="bag-count">0</span></button></div>
+</div>
+<nav class="category-nav"><div class="shell category-nav-inner" id="main-nav"><button class="all-nav active" data-category="All"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg> Shop all</button><button data-category="Technology">Technology</button><button data-category="Fashion">Fashion</button><button data-category="Home & living">Home & living</button><button data-category="Travel">Travel</button><button data-category="Beauty">Beauty</button><div class="nav-spacer"></div><button data-category="New arrivals">New arrivals</button><button data-category="Offers" class="offers">Offers</button></div></nav>
+</header>
+<main class="shell"><div id="store-notice" class="store-notice" role="status" hidden></div>
+<section class="hero" aria-label="Featured products">
+<div class="hero-content"><span class="hero-kicker">THE NORTHLINE EDIT</span><h1>Everyday,<br>refined.</h1><p>Thoughtfully chosen essentials. Exceptional design for the way you live, work and move.</p><button class="primary" id="shop-hero">Explore collection</button><span class="hero-caption">Featured · Studio Wireless Headphones</span></div>
+<div class="hero-photo"><img class="hero-image" data-asset="hero" src="assets/hero.jpg" alt="Premium black wireless headphones on a polished silver display" fetchpriority="high"><video id="hero-motion" class="hero-motion product-motion" data-src="/motion/hero.mp4" muted loop playsinline preload="none" aria-label="Silent cinematic motion of black wireless headphones" tabindex="-1"></video></div><button class="motion-control hero-motion-control" type="button" data-motion-toggle="hero-motion" aria-label="Play hero video"><span class="motion-control-icon">▶</span><span class="motion-control-label">Play motion</span></button>
+</section>
+<section class="service-strip"><div><svg viewBox="0 0 24 24"><path d="M2 5h12v12H2zM14 10h5l3 4v3h-8"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg><div><strong>Delivery options</strong><small>Calculated at checkout</small></div></div><div><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3z"/><path d="m8.5 12 2.3 2.3 4.7-5"/></svg><div><strong>Order review</strong><small>Review your order before checkout</small></div></div><div><svg viewBox="0 0 24 24"><path d="M4 7h12a4 4 0 1 1 0 8h-4M4 7l4-4M4 7l4 4"/><path d="M20 19H8a4 4 0 0 1-4-4"/></svg><div><strong>Easy order management</strong><small>Keep track of your purchases</small></div></div><div><svg viewBox="0 0 24 24"><path d="M4 13V11a8 8 0 0 1 16 0v2M4 13H3v5h4v-7H4m16 2h1v5h-4v-7h3M20 18c0 3-3 3-5 3"/></svg><div><strong>Customer support</strong><small>Find assistance in Help centre</small></div></div></section>
+<section class="category-section" id="categories">
+<div class="section-heading"><div><h2>Shop by category</h2><p>Explore technology, style and more.</p></div></div>
+<div id="category-grid" class="category-grid"></div>
+</section>
+<section class="motion-section" aria-label="Collections in motion">
+<div class="section-heading"><div><h2>Collections in motion</h2></div></div>
+<div class="motion-grid">
+<article class="motion-card"><div class="motion-card-copy"><span class="motion-kicker">Technology</span><h3>Sound &amp; precision.</h3><p>Explore audio and wearables.</p><button class="outline" data-category="Technology">Shop technology</button></div><div class="motion-card-media"><img data-asset="watch" src="assets/watch.jpg" alt="Silver stainless smartwatch" loading="lazy"><video class="product-motion" id="technology-motion" data-src="/motion/technology.mp4" muted loop playsinline preload="none" aria-label="Silent technology collection motion reel" tabindex="-1"></video><button class="motion-control" type="button" data-motion-toggle="technology-motion" aria-label="Play technology video"><span class="motion-control-icon">▶</span><span class="motion-control-label">Play motion</span></button></div></article>
+<article class="motion-card"><div class="motion-card-copy"><span class="motion-kicker">Fashion</span><h3>Effortless style.</h3><p>Find the everyday finishing touch.</p><button class="outline" data-category="Fashion">Shop fashion</button></div><div class="motion-card-media"><img data-asset="handbag" src="assets/handbag.jpg" alt="Taupe structured shoulder bag" loading="lazy"><video class="product-motion" id="fashion-motion" data-src="/motion/fashion.mp4" muted loop playsinline preload="none" aria-label="Silent fashion collection motion reel" tabindex="-1"></video><button class="motion-control" type="button" data-motion-toggle="fashion-motion" aria-label="Play fashion video"><span class="motion-control-icon">▶</span><span class="motion-control-label">Play motion</span></button></div></article>
+</div></section>
+<section class="products-section" id="products">
+<div class="section-heading product-heading"><div><h2 id="product-title">Discover our collection</h2><p id="product-subtitle">Selected essentials, designed for everyday life.</p></div><div class="controls"><label class="sort"><span>Price</span><select id="price-range" aria-label="Filter by price"><option value="all">Any price</option><option value="5000">Under Rs. 5,000</option><option value="10000">Under Rs. 10,000</option><option value="20000">Under Rs. 20,000</option></select></label><label class="sort"><span>Sort by</span><select id="sort"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="name">Name: A–Z</option><option value="new">New arrivals</option></select></label><button class="outline compare-open" id="compare-button">Compare <span id="compare-count">0</span></button></div></div>
+<div class="filter-row"><div class="filter-chips" id="filters"></div><span class="result-count" id="results"></span></div>
+<div id="product-grid" class="product-grid"></div>
+<div id="empty" class="empty" hidden><h3>No products found</h3><p>Try a different search or category.</p><button class="primary" id="reset-filter">View all products</button></div>
+</section>
+<section class="recent-section" id="recent-section" hidden><div class="section-heading"><div><h2>Recently viewed</h2><p>Continue exploring products you opened.</p></div><button class="outline" id="clear-recent">Clear history</button></div><div class="recent-grid" id="recent-grid"></div></section>
+<section class="newsletter"><div><h2>Need help with your order?</h2><p>Check your order history or review delivery and returns information.</p></div><button class="outline" data-info="Help centre">Visit help centre</button></section>
+</main>
+<footer class="store-footer"><div class="shell footer-inner">
+<div class="footer-intro"><a class="brand footer-brand" href="#" aria-label="Northline home"><span class="brand-mark"><i></i><i></i><i></i></span><span>NORTHLINE<span class="brand-dot">.</span></span></a><p>Thoughtfully chosen essentials for everyday living, technology and style.</p><span class="footer-market">Pakistan · PKR</span></div>
+<div class="footer-column"><h3>Shop</h3><button data-category="Technology">Technology</button><button data-category="Fashion">Fashion</button><button data-category="Home & living">Home &amp; living</button><button data-category="Travel">Travel</button><button data-category="Beauty">Beauty</button></div>
+<div class="footer-column"><h3>Customer care</h3><button data-info="Help centre">Help centre</button><button data-info="Delivery information">Delivery information</button><button data-info="Returns information">Returns &amp; exchanges</button><button data-track>Track your order</button><button data-social="whatsapp">WhatsApp support</button></div>
+<div class="footer-column"><h3>My Northline</h3><button data-info="Your account">My account</button><button id="footer-wishlist">My wishlist</button><button id="footer-bag">Shopping bag</button><button data-category="Offers">Current offers</button><button data-settings>Business contact setup</button></div>
+<div class="social-footer"><div><h3>Connect with Northline</h3><p>Share the store or connect to our business profiles.</p></div><div class="social-links"><button data-social="whatsapp" class="social-link whatsapp-link"><span class="social-symbol">WA</span> WhatsApp</button><button data-social="facebook" class="social-link"><span class="social-symbol">f</span> Facebook</button><button data-social="instagram" class="social-link"><span class="social-symbol instagram-icon">◎</span> Instagram</button><button data-social="tiktok" class="social-link"><span class="social-symbol">♪</span> TikTok</button><button data-social="youtube" class="social-link"><span class="social-symbol">▶</span> YouTube</button><button data-social="x" class="social-link"><span class="social-symbol">𝕏</span> X</button></div></div>
+<div class="footer-bottom"><span>© 2026 Northline. All rights reserved.</span><span>Northline Commerce · Pakistan</span></div>
+</div></footer>
+<button class="whatsapp-fab" data-social="whatsapp" aria-label="WhatsApp support and sharing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.9 7.3L3 20l1.2-4.6A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="M8 7.5c-.7.4-.4 2.4 1.2 4.4s3.7 3 5 2.5l1.5-.8-2.3-1.4-1 .9c-1.2-.5-2.4-1.7-2.9-2.9l.9-1L8.9 7Z"/></svg><span>WhatsApp</span></button>
+<div class="overlay" id="overlay" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Shopping bag" role="dialog" aria-modal="true" hidden><div class="drawer-header"><h2 id="drawer-title">Shopping bag</h2><button class="icon-button close" id="drawer-close" aria-label="Close panel">×</button></div><div class="drawer-content" id="drawer-content"></div><div class="drawer-footer" id="drawer-footer"></div></aside>
+<dialog id="modal"><div class="modal-header"><h2 id="modal-title"></h2><button class="icon-button close" id="modal-close" aria-label="Close dialog">×</button></div><div id="modal-status" class="modal-status" role="status" aria-live="polite"></div><div id="modal-content"></div></dialog>
+<div class="toast" id="toast" aria-live="polite" hidden></div>
+<!-- INLINE_SCRIPT -->
+</body>
+</html>

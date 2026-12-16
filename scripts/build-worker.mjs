@@ -1,0 +1,17 @@
+import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, cpSync, existsSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+import { html,style,script } from './build-store.mjs';
+const read=p=>readFileSync(p,'utf8');
+const source=read('src/app.js');
+const start=source.indexOf('let catalog=['),end=source.indexOf('\nlet categories=',start);
+if(start<0||end<0)throw Error('Catalog not found');
+const initial=runInNewContext(source.slice(start,end)+'\ncatalog');
+const assets=Object.fromEntries(readdirSync('src/assets').filter(f=>f.endsWith('.jpg')).map(f=>[f.slice(0,-4),readFileSync('src/assets/'+f).toString('base64')]));
+const motionAssets=Object.fromEntries(readdirSync('src/motion').filter(f=>f.endsWith('.mp4')).map(f=>[f,readFileSync('src/motion/'+f).toString('base64')]));
+const adminCss=read('admin/style.css'),adminJs=read('admin/app.js');
+const adminHtml=read('admin/index.html').replace('<link rel="stylesheet" href="/admin.css">',()=>'<link rel="stylesheet" href="/admin.css"><style>'+adminCss+'</style>').replace('</body>',()=>'<script>'+adminJs+'</script></body>');
+const prefix=[['STORE_HTML',html],['STORE_CSS',style],['STORE_JS',script],['ADMIN_HTML',adminHtml],['ADMIN_CSS',adminCss],['ADMIN_JS',adminJs],['INITIAL_PRODUCTS',initial],['ASSETS',assets],['MOTION_ASSETS',motionAssets]].map(([k,v])=>'const '+k+'='+JSON.stringify(v)+';').join('\n')+'\n';
+rmSync('dist',{recursive:true,force:true});mkdirSync('dist/server',{recursive:true});mkdirSync('dist/.openai',{recursive:true});
+writeFileSync('dist/server/index.js',prefix+read('worker/backend.js'));
+if (existsSync('.openai/hosting.json')) cpSync('.openai/hosting.json','dist/.openai/hosting.json');
+console.log('Built worker with integrated storefront, admin, and '+Object.keys(assets).length+' original images');
