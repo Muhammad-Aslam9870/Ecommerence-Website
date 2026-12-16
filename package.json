@@ -1,1 +1,22 @@
-{"name":"northline-commerce","private":true,"type":"module","scripts":{"build":"node scripts/build-worker.mjs","test":"node scripts/test-worker.mjs"}}
+{
+  "name": "northline-commerce",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-worker.mjs",
+    "test": "node scripts/test-worker.mjs",
+    "build:vercel": "node scripts/build-worker.mjs --vercel",
+    "postinstall": "node scripts/build-worker.mjs --vercel",
+    "test:vercel": "node scripts/test-vercel.mjs",
+    "test:all": "npm run build && npm run build:vercel && npm test && node scripts/test-store.mjs && node scripts/test-motion.mjs && npm run test:vercel && node scripts/test-express.mjs"
+  },
+  "dependencies": {
+    "@libsql/client": "0.18.0",
+    "@vercel/blob": "2.4.0",
+    "express": "5.3.0",
+    "google-auth-library": "11.4.1"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}

@@ -8,9 +8,9 @@ const one=async(db,sql,...params)=>await db.prepare(sql).bind(...params).first()
 const run=async(db,sql,...params)=>await db.prepare(sql).bind(...params).run();
 const clean=(v,n=180)=>String(v??"").trim().slice(0,n);
 const integer=(v,low,high)=>Number.isSafeInteger(Number(v))&&Number(v)>=low&&Number(v)<=high?Number(v):null;
-const ident=r=>{const id=r.headers.get('oai-authenticated-user-id'),email=r.headers.get('oai-authenticated-user-email');return id&&email?{id,email:email.trim().toLowerCase()}:null};
-function signed(r){const u=ident(r);if(!u)fail('Sign in with ChatGPT to continue.',401);return u}
-function admin(r,env){const u=signed(r);if(!env.ADMIN_EMAIL||u.email!==env.ADMIN_EMAIL.trim().toLowerCase())fail('Administrator access required.',403);return u}
+const ident=(r,env)=>{if(typeof env?.getIdentity==='function')return env.getIdentity(r);const id=r.headers.get('oai-authenticated-user-id'),email=r.headers.get('oai-authenticated-user-email');return id&&email?{id,email:email.trim().toLowerCase()}:null};
+function signed(r,env){const u=ident(r,env);if(!u)fail('Sign in with ChatGPT to continue.',401);return u}
+function admin(r,env){const u=signed(r,env);if(!env.ADMIN_EMAIL||u.email!==env.ADMIN_EMAIL.trim().toLowerCase())fail('Administrator access required.',403);return u}
 function checkOrigin(r){if(r.method==='GET'||r.method==='HEAD')return;const allowed=new URL(r.url).origin;if(r.headers.get('origin')!==allowed)fail('Request must originate from the store.',403)}
 async function body(r,max=80_000){if(!r.headers.get('content-type')?.startsWith('application/json'))fail('Expected JSON.',415);if(Number(r.headers.get('content-length')||0)>max)fail('Request too large.',413);const t=await r.text();if(t.length>max)fail('Request too large.',413);try{return JSON.parse(t)}catch{fail('Invalid JSON.')}}
 function targetId(v){const n=integer(v,1,1000000000);if(n===null)fail('Invalid product ID.');return n}
@@ -38,7 +38,7 @@ async function makeOrder(req,env,u){
   for(const item of entries){if(!item||typeof item!=='object')fail('Invalid product.');const id=targetId(item.id),qty=integer(item.qty,1,99);if(qty===null||seen.has(id))fail('Invalid item quantity.');seen.add(id);reqItems.push({id,qty})}
   const name=clean(x.name,120),phone=clean(x.phone,35),city=clean(x.city,100),address=clean(x.address,500);
   if(name.length<2||city.length<2||address.length<6||!/^\+?[0-9 ()-]{7,35}$/.test(phone))fail('Enter valid delivery and contact information.');
-  const cfg=await settings(env.DB);const test=cfg.live==='1'?0:1;if(test&&!x.test_ack)fail('Confirm that this is a test order.');
+  const cfg=await settings(env.DB);const test=cfg.live==='1'&&env.ALLOW_LIVE!==false?0:1;if(test&&!x.test_ack)fail('Confirm that this is a test order.');
   const products=await rows(env.DB,'SELECT * FROM products WHERE id IN ('+reqItems.map(()=>'?').join(',')+')',...reqItems.map(i=>i.id));
   const lines=reqItems.map(i=>{const p=products.find(p=>p.id===i.id);if(!p||!p.active||p.stock<i.qty)fail('One or more products are out of stock. Refresh your bag.',409);return {p,qty:i.qty}});
   const subtotal=lines.reduce((sum,i)=>sum+i.p.price*i.qty,0);
@@ -94,9 +94,10 @@ async function updateOrder(req,env,id){
 async function upload(req,env){
   const mime=(req.headers.get('content-type')||'').split(';')[0],ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[mime];
   if(!ext)fail('Choose a JPG, PNG or WebP image.',415);
+  const limit=env.UPLOAD_MAX||5_000_000,limitMsg='Image must be under '+(limit/1000000)+' MB.';
   const length=Number(req.headers.get('content-length')||0);
-  if(length>5_000_000)fail('Image must be under 5 MB.',413);
-  const bytes=await req.arrayBuffer();if(!bytes.byteLength||bytes.byteLength>5_000_000)fail('Image must be under 5 MB.',413);
+  if(length>limit)fail(limitMsg,413);
+  const bytes=await req.arrayBuffer();if(!bytes.byteLength||bytes.byteLength>limit)fail(limitMsg,413);
   const b=new Uint8Array(bytes);const valid=ext==='jpg'?b[0]===255&&b[1]===216:ext==='png'?b.slice(0,8).join(',')==='137,80,78,71,13,10,26,10':b.slice(0,4).join(',')==='82,73,70,70'&&b.slice(8,12).join(',')==='87,69,66,80';
   if(!valid)fail('File does not match the declared image type.',415);
   const key='upload/'+crypto.randomUUID()+'.'+ext;
@@ -104,14 +105,14 @@ async function upload(req,env){
 }
 async function handleApi(req,env,path){
   checkOrigin(req);const m=req.method,db=env.DB;
-  if(path==='/api/catalog'&&m==='GET'){const cfg=await settings(db),all=await rows(db,'SELECT * FROM products WHERE active=1 ORDER BY id');const count=await one(db,'SELECT COUNT(*) AS count FROM products');return json({products:all.map(publicProduct),initialized:count.count>0,live:cfg.live==='1',promoEnabled:cfg.promo==='1',contact:Object.fromEntries(contactKeys.map(k=>[k,cfg[k]||''])),signedIn:!!ident(req),isAdmin:!!ident(req)&&!!env.ADMIN_EMAIL&&ident(req).email===env.ADMIN_EMAIL.toLowerCase().trim()})}
-  if(path==='/api/orders'&&m==='GET'){const u=signed(req);const list=await rows(db,'SELECT * FROM orders WHERE user_id=? ORDER BY created_at DESC LIMIT 100',u.id);return json({orders:await Promise.all(list.map(async o=>customerOrder({...o,items:await itemsFor(db,o.id)})))})}
-  if(path==='/api/orders'&&m==='POST')return await makeOrder(req,env,signed(req));
-  if(path.startsWith('/api/orders/')&&m==='GET'){const u=signed(req);const order=await orderFor(db,path.slice('/api/orders/'.length),u.id);if(!order)fail('Order not found.',404);return json({order:customerOrder(order)})}
+  if(path==='/api/catalog'&&m==='GET'){const cfg=await settings(db),all=await rows(db,'SELECT * FROM products WHERE active=1 ORDER BY id');const count=await one(db,'SELECT COUNT(*) AS count FROM products');return json({products:all.map(publicProduct),initialized:count.count>0,live:cfg.live==='1'&&env.ALLOW_LIVE!==false,promoEnabled:cfg.promo==='1',contact:Object.fromEntries(contactKeys.map(k=>[k,cfg[k]||''])),signedIn:!!ident(req,env),isAdmin:!!ident(req,env)&&!!env.ADMIN_EMAIL&&ident(req,env).email===env.ADMIN_EMAIL.toLowerCase().trim()})}
+  if(path==='/api/orders'&&m==='GET'){const u=signed(req,env);const list=await rows(db,'SELECT * FROM orders WHERE user_id=? ORDER BY created_at DESC LIMIT 100',u.id);return json({orders:await Promise.all(list.map(async o=>customerOrder({...o,items:await itemsFor(db,o.id)})))})}
+  if(path==='/api/orders'&&m==='POST')return await makeOrder(req,env,signed(req,env));
+  if(path.startsWith('/api/orders/')&&m==='GET'){const u=signed(req,env);const order=await orderFor(db,path.slice('/api/orders/'.length),u.id);if(!order)fail('Order not found.',404);return json({order:customerOrder(order)})}
   if(!path.startsWith('/api/admin/'))fail('Not found.',404);
   admin(req,env);
   if(path==='/api/admin/data'&&m==='GET'){
-    const cfg=await settings(db);
+    const cfg=await settings(db);if(env.ALLOW_LIVE===false)cfg.live='0';
     const [products,orders,customers,metrics,inventory]=await Promise.all([
       rows(db,'SELECT * FROM products ORDER BY id'),
       rows(db,'SELECT * FROM orders ORDER BY created_at DESC LIMIT 200'),
@@ -135,7 +136,7 @@ async function handleApi(req,env,path){
     const x=await body(req);const next={};
     for(const k of contactKeys)next[k]=socialValue(k,x[k]);
     next.promo=x.promo?'1':'0';next.live=x.live?'1':'0';
-    if(x.live){if(x.confirm_live!==true)fail('Confirm real products, prices, stock and merchant setup before accepting live orders.');const count=await one(db,'SELECT COUNT(*) AS count FROM products WHERE active=1 AND stock>0');if(!count.count)fail('Add available inventory before enabling live orders.');}
+    if(x.live){if(env.ALLOW_LIVE===false)fail('Live orders are disabled by the deployment configuration.',403);if(x.confirm_live!==true)fail('Confirm real products, prices, stock and merchant setup before accepting live orders.');const count=await one(db,'SELECT COUNT(*) AS count FROM products WHERE active=1 AND stock>0');if(!count.count)fail('Add available inventory before enabling live orders.');}
     await db.batch(Object.entries(next).map(([k,v])=>db.prepare('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').bind(k,v)));
     return json({ok:true})
   }
@@ -161,7 +162,7 @@ export default {async fetch(req,env){
   try{
     if(path.startsWith('/api/'))return await handleApi(req,env,path);
     if(/^\/motion\/(hero|technology|fashion)\.mp4$/.test(path))return motionResponse(req,path.slice(8));
-    if(path==='/admin'||path==='/admin/'){if(!ident(req))return html('<h1>Administrator sign-in</h1><a href="/signin-with-chatgpt?return_to=%2Fadmin" target="_top">Sign in with ChatGPT</a>',401);admin(req,env);return html(ADMIN_HTML);}
+    if(path==='/admin'||path==='/admin/'){if(!ident(req,env))return html('<h1>Administrator sign-in</h1><a href="/signin-with-chatgpt?return_to=%2Fadmin" target="_top">Sign in with ChatGPT</a>',401);admin(req,env);return html(ADMIN_HTML);}
     if(path==='/admin.js')return new Response(ADMIN_JS,{headers:{...HEADERS,"content-type":"text/javascript; charset=utf-8","cache-control":"no-store"}});
     if(path==='/admin.css')return new Response(ADMIN_CSS,{headers:{...HEADERS,"content-type":"text/css; charset=utf-8","cache-control":"no-store"}});
     if(path==='/app.js')return new Response(STORE_JS,{headers:{...HEADERS,"content-type":"text/javascript; charset=utf-8","cache-control":"no-store"}});
